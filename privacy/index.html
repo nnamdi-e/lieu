@@ -28,38 +28,37 @@
 <h2>Data Lieu handles, and where it lives</h2>
 <h3>On your iPhone</h3>
 <ul>
-<li><strong>Pairing details.</strong> The name and network address of your Mac, and a fingerprint of your Mac's certificate. The phone uses the fingerprint to check it is talking to the right Mac. They are stored in the app's private storage and excluded from iCloud and device backups.</li>
-<li><strong>Keys.</strong> Keys used to sign your approvals are kept in the iPhone Keychain, in the Secure Enclave where the device supports it, and are set to stay on this device only. Face ID is handled by iOS. Lieu gets only the pass or fail result, never your face data.</li>
-<li><strong>Profile photo (optional).</strong> A resized copy is saved on the phone and is never uploaded. Remove photo deletes it.</li>
-<li><strong>Preferences.</strong> Settings and small bits of app state, stored on the phone.</li>
-<li><strong>Content from your Mac.</strong> Chats, run activity, approvals and rules are fetched from your Mac and shown in the app.</li>
+<li>Pairing details. The name and network address of your Mac, and a fingerprint of your Mac's certificate. The phone uses the fingerprint to check it is talking to the right Mac. They are stored in the app's private storage and excluded from iCloud and device backups.</li>
+<li>Keys. Keys used to sign your approvals are kept in the iPhone Keychain, in the Secure Enclave where the device supports it, and are set to stay on this device only. Face ID is handled by iOS. Lieu gets only the pass or fail result, never your face data.</li>
+<li>Profile photo (optional). A resized copy is saved on the phone and is never uploaded. Remove photo deletes it.</li>
+<li>Preferences. Settings and small bits of app state, stored on the phone.</li>
+<li>Content from your Mac. Chats, run activity, approvals and rules are fetched from your Mac and shown in the app.</li>
 </ul>
 <h3>On your Mac</h3>
 <p>Lieu for Mac runs a small service for you. Its settings are saved in Lieu's folder in your Mac's Application Support folder. The service keeps a history of the chats, runs, approvals and rules you create through Lieu, and the public keys of the phones you have paired. That data stays on your Mac. Claude Code and Codex keep their own files where they normally do.</p>
 
 <h2>Device permissions</h2>
 <ul>
-<li><strong>Camera.</strong> Scans the pairing QR code and, if you choose, takes a profile photo. Camera images are not uploaded.</li>
-<li><strong>Microphone and speech recognition.</strong> Used while you hold the dictation button. Apple's speech recognition turns your speech into text, which goes into the message box. Nothing is sent until you tap Send. Apple handles speech recognition under its own terms.</li>
-<li><strong>Face ID.</strong> Confirms that you approve an action on your Mac.</li>
-<li><strong>Local network.</strong> Finds your Mac on your Wi-Fi (Bonjour, <code>_lieu._tcp</code>) and connects to it.</li>
-<li><strong>Notifications.</strong> Tells you about replies, usage limits, terminal prompts and work in progress. See below.</li>
+<li>Camera. Scans the pairing QR code and, if you choose, takes a profile photo. Camera images are not uploaded.</li>
+<li>Microphone and speech recognition. Used while you hold the dictation button. Apple's speech recognition turns your speech into text, which goes into the message box. Nothing is sent until you tap Send. Apple handles speech recognition under its own terms.</li>
+<li>Face ID. Confirms that you approve an action on your Mac.</li>
+<li>Local network. Finds your Mac on your Wi-Fi (Bonjour, <code>_lieu._tcp</code>) and connects to it.</li>
+<li>Notifications. iOS may ask whether Lieu can send notifications. This version of Lieu does not send push notifications, so you can decline.</li>
 </ul>
 
 <h2>The connection between your phone and your Mac</h2>
-<p>The phone connects straight to your Mac, on the same Wi-Fi or over a private network of your own, such as Tailscale. During pairing the phone saves a fingerprint of your Mac's certificate, and afterwards it refuses a Mac that does not match. Pairing uses a QR code or a six-digit code that works once and only briefly. Lieu does not route this traffic through any server it operates.</p>
+<p>The phone connects straight to your Mac when both are on the same Wi-Fi network. During pairing the phone saves a fingerprint of your Mac's certificate, and afterwards it refuses a Mac that does not match. Pairing uses a QR code or a six-digit code that works once and only briefly. Lieu does not route this traffic through any server it operates.</p>
 
 <h2>Third parties your data can touch</h2>
 <ul>
-<li><strong>Apple Push Notification service (APNs).</strong> If you allow notifications, iOS gives the app a push token. The app sends it to your Mac, and your Mac sends notifications to Apple, which delivers them to your phone. The text is short and generic, for example "New reply", "Usage limit reached", "Terminal" or "Working". A Live Activity carries counts of runs and waiting approvals, a state word and a label of up to 24 characters. Apple handles this under its own terms.</li>
-<li><strong>Apple, for speech.</strong> Dictation uses Apple's speech recognition, as described above.</li>
-<li><strong>Your AI providers.</strong> What you type in Lieu is passed to Claude Code (Anthropic) or Codex (OpenAI) on your Mac. Those tools send it to the provider, using your own accounts on your Mac, under Anthropic's and OpenAI's terms and privacy policies. Lieu does not sit in between and does not receive a copy.</li>
-<li><strong>Tailscale, only if you choose it.</strong> Tailscale is a separate service you can install to reach your Mac away from home. Lieu does not run it, does not talk to it and receives nothing from it. Tailscale's own terms apply to your use of it.</li>
-<li><strong>Apple, for TestFlight and the App Store.</strong> If you share crash or usage data with developers in iOS settings, Apple may pass reports to the developer. Lieu does not collect these itself.</li>
+<li>Apple, for speech. Dictation uses Apple's speech recognition, as described above.</li>
+<li>Your AI providers. What you type in Lieu is passed to Claude Code (Anthropic) or Codex (OpenAI) on your Mac. Those tools send it to the provider, using your own accounts on your Mac, under Anthropic's and OpenAI's terms and privacy policies. Lieu does not sit in between and does not receive a copy.</li>
+<li>Apple, for TestFlight and the App Store. If you share crash or usage data with developers in iOS settings, Apple may pass reports to the developer. Lieu does not collect these itself.</li>
 </ul>
 
 <h2>What Lieu does not do</h2>
 <ul>
+<li>Lieu does not send push notifications in this version.</li>
 <li>Lieu does not sell your data or share it for advertising.</li>
 <li>Lieu does not track you across other companies' apps or websites.</li>
 <li>Lieu contains no analytics, advertising or crash-reporting code, and the iPhone app uses no third-party software libraries.</li>
@@ -77,14 +76,13 @@
 
 <h2>Deleting your data</h2>
 <ul>
-<li><strong>On the phone:</strong> in Profile, choose Sign out, which unpairs the phone from your Mac. Deleting the app removes the pairing details and the profile photo from the phone.</li>
-<li><strong>On the Mac:</strong> in Lieu for Mac, remove (revoke) the paired phone. To delete the history, quit Lieu for Mac and delete Lieu's folder in <code>~/Library/Application Support</code>.</li>
-<li><strong>Notifications:</strong> turn them off in iOS Settings, Notifications, Lieu.</li>
+<li>On the phone: in Profile, choose Sign out, which unpairs the phone from your Mac. Deleting the app removes the pairing details and the profile photo from the phone.</li>
+<li>On the Mac: in Lieu for Mac, remove (revoke) the paired phone. To delete the history, quit Lieu for Mac and delete Lieu's folder in <code>~/Library/Application Support</code>.</li>
 </ul>
 <p>Lieu holds none of this data, so there is nothing for it to delete on your behalf. Your AI providers keep their own records under their own terms, and you manage those with them.</p>
 
 <h2>Changes to this policy</h2>
-<p>If this policy changes, the new version will be posted here with a new effective date. If a future version of Lieu collects data, this page will say so before that version is released.</p>
+<p>If this policy changes, the new version will be posted here with a new effective date. If a future version sends push notifications or collects data, this page will say so before that version is released.</p>
 
 <h2>Contact</h2>
 <p>Open an issue at <a href="https://github.com/nnamdi-e/lieu/issues">github.com/nnamdi-e/lieu/issues</a>. Issues are public, so please leave out private information.</p>
