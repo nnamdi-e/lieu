@@ -19,11 +19,11 @@
 </header>
 <main id="main">
 <h1>Lieu privacy policy</h1>
-<p class="meta">Effective date: 2026-12-17</p>
+<p class="meta">Effective date: 2026-12-31</p>
 <p class="lede">Lieu has no server of its own for your data. The iPhone app talks to your own Mac, and Lieu does not receive your chats, files, photos, voice or account details.</p>
 
 <h2>What Lieu is</h2>
-<p>Lieu is an iPhone app, plus a companion menu bar app called Lieu for Mac. Together they let you direct the coding agents installed on your own Mac (Claude Code and Codex) from your phone. Chats, runs, approvals and rules happen between your phone and your Mac.</p>
+<p>Lieu is published by Tethys LLC. Lieu is an iPhone app, plus a companion menu bar app called Lieu for Mac. Together they let you direct the coding agents installed on your own Mac (Claude Code and Codex) from your phone. Chats, runs, approvals and rules happen between your phone and your Mac.</p>
 
 <h2>Data Lieu handles, and where it lives</h2>
 <h3>On your iPhone</h3>
@@ -40,7 +40,7 @@
 <h2>Device permissions</h2>
 <ul>
 <li>Camera. Scans the pairing QR code and, if you choose, takes a profile photo. Camera images are not uploaded.</li>
-<li>Microphone and speech recognition. Used while you hold the dictation button. Apple's speech recognition turns your speech into text, which goes into the message box. Nothing is sent until you tap Send. Apple handles speech recognition under its own terms.</li>
+<li>Microphone and speech recognition. Used while you dictate: tap the microphone to start and tap Stop to finish. Apple's speech recognition turns your speech into text under its own terms. Some older phones or languages send the audio to Apple to do this. The first time you tap the microphone, Lieu asks whether Claude may tidy your words. If you say yes, the text goes to your Mac when you stop, and Claude (Anthropic) fixes the punctuation and wording using your own account. This happens before you tap Send. If you say no, the text is not sent for this, and only your iPhone's own model may tidy it. You can change your answer in Profile, under Chat.</li>
 <li>Face ID. Confirms that you approve an action on your Mac.</li>
 <li>Local network. Finds your Mac on your Wi-Fi (Bonjour, <code>_lieu._tcp</code>) and connects to it.</li>
 <li>Notifications. iOS may ask whether Lieu can send notifications. This version of Lieu does not send push notifications, so you can decline.</li>
@@ -52,7 +52,9 @@
 <h2>Third parties your data can touch</h2>
 <ul>
 <li>Apple, for speech. Dictation uses Apple's speech recognition, as described above.</li>
+<li>Anthropic, for tidying dictation. Only if you say yes, as described above.</li>
 <li>Your AI providers. What you type in Lieu is passed to Claude Code (Anthropic) or Codex (OpenAI) on your Mac. Those tools send it to the provider, using your own accounts on your Mac, under Anthropic's and OpenAI's terms and privacy policies. Lieu does not sit in between and does not receive a copy.</li>
+<li>Apple, for payments. Apple handles Lieu Pro payments, and we never see your card details.</li>
 <li>Apple, for TestFlight and the App Store. If you share crash or usage data with developers in iOS settings, Apple may pass reports to the developer. Lieu does not collect these itself.</li>
 </ul>
 
@@ -61,7 +63,7 @@
 <li>Lieu does not send push notifications in this version.</li>
 <li>Lieu does not sell your data or share it for advertising.</li>
 <li>Lieu does not track you across other companies' apps or websites.</li>
-<li>Lieu contains no analytics, advertising or crash-reporting code, and the iPhone app includes no third-party SDKs (its only third-party parts are open-source fonts, icons and one visual effect, listed under Acknowledgements in the app).</li>
+<li>Lieu contains no analytics or advertising code and sends us no crash reports. It keeps a small log of crashes and freezes on your iPhone. The iPhone app includes no third-party SDKs (its only third-party parts are open-source fonts, icons and one visual effect, listed under Acknowledgements in the app).</li>
 <li>Lieu has no accounts of its own and no Lieu cloud server in this release.</li>
 </ul>
 
@@ -76,8 +78,8 @@
 
 <h2>Deleting your data</h2>
 <ul>
-<li>On the phone: in Profile, choose Sign out, which unpairs the phone from your Mac. Deleting the app removes the pairing details and the profile photo from the phone.</li>
-<li>On the Mac: in Lieu for Mac, remove (revoke) the paired phone. To delete the history, quit Lieu for Mac and delete Lieu's folder in <code>~/Library/Application Support</code>.</li>
+<li>On the phone: in Profile, choose Sign out, which unpairs the phone from your Mac and removes downloaded chat history. Messages and photos you sent can stay on your iPhone if you choose to keep them. Deleting the app removes the pairing details and the profile photo from the phone.</li>
+<li>On the Mac: in Lieu for Mac, remove the paired phone. To delete the history, quit Lieu for Mac and delete Lieu's folder in <code>~/Library/Application Support</code>.</li>
 </ul>
 <p>Lieu holds none of this data, so there is nothing for it to delete on your behalf. Your AI providers keep their own records under their own terms, and you manage those with them.</p>
 
@@ -85,7 +87,7 @@
 <p>If this policy changes, the new version will be posted here with a new effective date. If a future version sends push notifications or collects data, this page will say so before that version is released.</p>
 
 <h2>Contact</h2>
-<p>Open an issue at <a href="https://github.com/nnamdi-e/lieu/issues">github.com/nnamdi-e/lieu/issues</a>. Issues are public, so please leave out private information.</p>
+<p>For privacy questions, write to privacy@tethys.design. For anything else, open an issue at <a href="https://github.com/nnamdi-e/lieu/issues">github.com/nnamdi-e/lieu/issues</a>. Issues are public, so please leave out private information.</p>
 </main>
 <footer>
 <p>Lieu. Questions or problems: <a href="https://github.com/nnamdi-e/lieu/issues">GitHub Issues</a>. <a href="../privacy/">Privacy policy</a>. <a href="../support/">Support</a>.</p>
