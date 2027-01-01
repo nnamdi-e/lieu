@@ -4,7 +4,7 @@
   // Static pages only, no code. Every deploy is public and needs the owner's yes.
   // The same files are also served at nnamdi-e.github.io/lieu from main, because the app links to that address.
   "assets": { "directory": ".", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "asklieu.com", "custom_domain": true }],
+  "routes": [{ "pattern": "asklieu.com", "custom_domain": true }, { "pattern": "www.asklieu.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false }
