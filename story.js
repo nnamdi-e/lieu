@@ -19,7 +19,10 @@ const clips={};let muted=false; // muted: the browser refused to play, so finish
 const clipOf=i=>i<2?null:i===2?'work':answer===null?'ask':answer?(i===3?'yes':'done'):'no';
 function clip(name){const t=theme(),id=t+job+name;if(clips[id])return clips[id];const c=window.CLIPS?.[t]?.[job]?.[name];if(!c)return null;
  const e=document.createElement('video');e.muted=e.playsInline=true;e.setAttribute('playsinline','');e.preload='auto';const b=atob(c.src),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);e.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));$('film').append(e);
- return clips[id]={e,loop:c.loop,card:c.card,name}}
+ const k=clips[id]={e,loop:c.loop,card:c.card,name,got:false};
+ // Safari stops the whole page for a second if a video is drawn before its frame has arrived, so wait to be told.
+ if(e.requestVideoFrameCallback){const on=()=>{k.got=true;e.requestVideoFrameCallback(on)};e.requestVideoFrameCallback(on)}else e.addEventListener('timeupdate',()=>k.got=true);
+ e.addEventListener('seeking',()=>k.got=false);return k}
 const still=i=>calm.matches||muted||(i===4&&answer===null);
 const rect=(k,n)=>window.SHOTS?.[theme()]?.rect[k]?.[n];
 const devs=[0,1,2,3,4].map(i=>{const box=$('d'+i),cv=document.createElement('canvas');cv.setAttribute('role','img');box.append(cv);return{i,box,cv,g:cv.getContext('2d'),mac:i===1,dirty:true,tex:null}});
@@ -36,7 +39,7 @@ function typedScreen(g){
  const t=JOBS[job].job,k='typed-'+job;if(typed<=0)return full(g,'empty');full(g,k);if(typed>=1)return;
  const i=shot(k),f=rect(k,'field');if(!i?.ok||!f)return;const n=Math.round(typed*t.length),x=f[0]+1+measureText(t.slice(0,n))*(rect(k,'text')?.[2]||1),s=i.naturalWidth/PW;
  g.drawImage(i,(f[0]+f[2]-6)*s,(f[1]-4)*s,2*s,(f[3]+8)*s,x,f[1]-4,f[0]+f[2]-x,f[3]+8);if(Math.floor(heroT*1.8)%2===0||typed%1){g.fillStyle=theme()==='dark'?'#fff':'#111';g.fillRect(x+1,f[1],1.5,f[3])}}
-let macT=0;
+let macT=.95;
 const MW=760,MH=490,SW=700,SH=438;
 function mac(g){
  const d=theme()==='dark',x=(MW-SW)/2,y=12;round(g,x-10,2,SW+20,SH+22,18);g.fillStyle='#6f6d68';g.fill();round(g,x-8.5,3.5,SW+17,SH+20,17);g.fillStyle='#050505';g.fill();
@@ -51,7 +54,7 @@ function mac(g){
  const b=g.createLinearGradient(0,SH+24,0,MH);for(const[t,c]of[[0,'#a5a29b'],[.3,'#8a8781'],[1,'#3d3c39']])b.addColorStop(t,c);round(g,0,SH+24,MW,20,[2,2,14,14]);g.fillStyle=b;g.fill();round(g,MW/2-52,SH+24,104,7,[0,0,7,7]);g.fillStyle='#5c5a55';g.fill()}
 const screenOf=i=>sheet&&i===3&&answer===null?'sheet-'+job:clipOf(i)+'-'+job+(still(i)?'-z':'-a');
 // What a phone shows: the running clip once it has a frame, otherwise its first picture (or its last, with motion off).
-function screen(g,v){const c=v.on;if(!sheet||v.i!==3||answer!==null)if(c&&c.seen&&c.e.readyState>=2){g.drawImage(c.e,0,0,PW,PH);return}full(g,screenOf(v.i))}
+function screen(g,v){const c=v.on;if(!sheet||v.i!==3||answer!==null)if(c&&c.seen&&v.held===c){g.drawImage(v.buf,0,0,PW,PH);return}full(g,screenOf(v.i))}
 const label=i=>{const j=JOBS[job],chat=`Lieu on an iPhone. You asked: ${j.job}. `,ask=`${j.found} It asks to run ${j.cmd}, marked ${j.risk} risk. `;
  return i===0?(typed>0?`Lieu on an iPhone, with “${j.job}” typed in the message box.`:'Lieu on an iPhone: an empty chat with the keyboard open.'):i===1?'A Mac with Lieu’s menu open. The Mac is online, an iPhone is paired and Claude Code is selected.':i===2?chat+j.steps+' Running tests.':
  chat+ask+(answer===true?'You approved it. '+(i===4?j.yes:'It is running.'):answer===false?'You denied it. '+j.no:sheet?'The full request is open. It runs on your Mac in the shop folder, and no rule allows it yet.':'Waiting for your OK.')};
@@ -70,14 +73,14 @@ function type(dt){ // 46 ms a letter, a rest to read it, then it is cleared the 
  typed=heroT<a?0:heroT<b?(heroT-a)/(b-a):heroT<c?1:heroT<e?1-(heroT-c)/(e-c):0;
  if(heroT>=e){heroT=0;const k=(job+1)%3;need(k);if(window.CLIPS?.[theme()]?.[k]||!window.CLIPSRC)pick(k);return}
  if(Math.round(was*n)!==Math.round(typed*n)||Math.floor(heroT*1.8)!==Math.floor((heroT-dt)*1.8)){hero();paint(devs[0])}}
-function goTo(id,focus){const k={s1:1,s2:2,s3:3,s4:4}[id],r=devs[k].box.getBoundingClientRect();scrollTo({top:scrollY+r.top+r.height/2-innerHeight/2,behavior:calm.matches?'auto':'smooth'});focus?.focus({preventScroll:true})}
+function goTo(id,focus,lead){const k={s1:1,s2:2,s3:3,s4:4}[id],r=devs[k].box.getBoundingClientRect();const mid=scrollY+r.top+r.height/2-innerHeight/2,top=lead&&scrollY+lead.getBoundingClientRect().top-24;scrollTo({top:lead&&top<mid?top:mid,behavior:calm.matches?'auto':'smooth'});focus?.focus({preventScroll:true})}
 
 // ---- the question: the app's own buttons work ----
 const hot=(k,label,fn,c)=>{const b=el('button','',c||'');b.setAttribute('aria-label',label);b.onclick=fn;b.k=k;return b};
 function hotspots(){
  const v=devs[3],had=v.box.contains(document.activeElement);v.box.querySelectorAll('button').forEach(b=>b.remove());if(answer!==null){return}
  const id=(sheet?'sheet-':'ask-')+job,a=rect(id,'approve'),d=rect(id,'deny');if(!a)return;
- const list=sheet?[[[PW-62,[202,287,287][job],48,48],hot(0,'Close the full request',()=>open(false))]]:[[[a[0],a[1]-98,a[2]-54,92],hot(0,'Read the whole request',()=>open(true),'card')]];
+ const list=sheet?[[[PW-62,[202,287,287][job],48,48],hot(0,'Close the full request',()=>open(false))]]:[[[a[0],a[1]-98,a[2],92],hot(0,'Read the whole request',()=>open(true),'card')]];
  list.push([a,hot(1,'Approve with Face ID',()=>settle(true))],[d,hot(2,'Deny',()=>settle(false))]);
  for(const[r,b]of list){const X=100/(PW+2*B),Y=100/(PH+2*B);b.style.cssText=`left:${(r[0]+B)*X}%;top:${(r[1]+B)*Y}%;width:${r[2]*X}%;height:${r[3]*Y}%`;v.box.append(b)}
  if(had)v.box.querySelector('button')?.focus({preventScroll:true})}
@@ -183,7 +186,7 @@ function dune(){
 DN.addEventListener('pointermove',e=>{const r=DN.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(last&&!calm.matches&&performance.now()-last.t<120){cuts.push({a:last.x,b:last.y,x,y,t:performance.now()});if(cuts.length>260)cuts.shift();wake()}last={x,y,t:performance.now()}});
 
 // ---- the screens move while you look at them, and stop the moment they turn to sand ----
-function run(v,fresh){if(v.on){v.on.e.pause();if(fresh){v.on.seen=false;if(v.on.e.currentTime>0)v.on.e.currentTime=0}}v.on=null;v.ran=false;if(v.mac)macT=0;paint(v)}
+function run(v,fresh){if(v.on){v.on.e.pause();if(fresh){v.on.seen=false;if(v.on.e.currentTime>0)v.on.e.currentTime=0}}v.on=null;v.ran=false;if(v.mac)macT=.95;paint(v)}
 function play(v,go,dt){
  v.rolling=false;if(calm.matches||!v.i)return;
  if(v.mac){if(go){v.ran=true;v.rolling=true;macT+=dt;if(macT>8.6)macT-=4;paint(v)}return}
@@ -193,7 +196,7 @@ function play(v,go,dt){
  if(c.by!==v.i){c.by=v.i;c.seen=false;if(v.i===4&&answer===null)c.e.currentTime=c.loop}
  v.ran=true;const e=c.e;if(e.ended||e.currentTime>=e.duration-.06)e.currentTime=c.loop;
  if(e.paused&&!c.ask){c.ask=true;e.play().then(()=>c.ask=false,err=>{c.ask=false;if(err.name==='NotAllowedError'){muted=true;paintAll()}})}
- v.rolling=true;if(!sheet&&e.readyState>=2&&!e.seeking&&e.currentTime!==c.at){c.at=e.currentTime;c.seen=true;paint(v)}}
+ v.rolling=true;if(!sheet&&c.got&&e.readyState>=2&&!e.seeking){c.got=false;const b=v.buf??=document.createElement('canvas');if(b.width!==e.videoWidth){b.width=e.videoWidth;b.height=e.videoHeight}b.getContext('2d').drawImage(e,0,0);v.held=c;c.seen=true;paint(v)}}
 addEventListener('pointerdown',()=>{if(muted){muted=false}},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in clips)clips[k].e.pause()});
 
@@ -223,6 +226,6 @@ const js=(f,then)=>{if(asked[f])return;asked[f]=1;const s=document.createElement
 const need=k=>{if(!calm.matches)js(`film-${theme()}-${k}.js`,()=>{let i=0;const next=()=>{const n=['work','ask','yes','no','done'][i++];if(!n||job!==k&&!window.CLIPS[theme()]?.[k])return;const was=job;job=k;clip(n);job=was;setTimeout(next,60)};setTimeout(next,60)})}; // one clip at a time, long before the scroll needs it
 const swap=()=>{devs.forEach(v=>run(v,true));need(job);const k=theme();if(window.SHOTS?.[k])return paintAll();js(`screens-${k}.js`,()=>{words();paintAll()})};
 darkQ.addEventListener('change',swap);calm.addEventListener('change',()=>{pick(job);swap()});new MutationObserver(swap).observe(root,{attributes:true,attributeFilter:['data-theme']});
-for(const a of document.querySelectorAll('a[href^="#"]'))a.onclick=e=>{const id=a.getAttribute('href').slice(1),t=$(id);e.preventDefault();if(/^s\d$/.test(id))return goTo(id,t.querySelector('h2'));t.scrollIntoView({behavior:calm.matches?'auto':'smooth'});if(t.hasAttribute('tabindex'))t.focus({preventScroll:true})};
+for(const a of document.querySelectorAll('a[href^="#"]'))a.onclick=e=>{const id=a.getAttribute('href').slice(1),t=$(id);e.preventDefault();if(/^s\d$/.test(id))return goTo(id,t.querySelector('h2'),t.querySelector('h2'));t.scrollIntoView({behavior:calm.matches?'auto':'smooth'});if(t.hasAttribute('tabindex'))t.focus({preventScroll:true})};
 window.story={pick,clips,get muted(){return muted},get state(){return{job,answer,typed,sheet,p:joins.map(j=>+(j.p||0).toFixed(3)),gl:!!gl}},joins:()=>joins,devs};
 }
