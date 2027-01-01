@@ -1,0 +1,8 @@
+.git
+.gitignore
+.claude
+.wrangler
+.assetsignore
+wrangler.jsonc
+CLAUDE.md
+kit/build.py

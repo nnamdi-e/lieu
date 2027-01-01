@@ -33,11 +33,12 @@ function phone(g,draw){
  round(g,3,3,PW+2*B-6,PH+2*B-6,67);g.fillStyle='#050505';g.fill();
  g.save();g.translate(B,B);round(g,0,0,PW,PH,58);g.clip();draw();g.fillStyle='#000';round(g,PW/2-62,11,124,36,18);g.fill();g.restore()}
 const full=(g,k)=>{const i=shot(k);if(i?.ok)g.drawImage(i,0,0,PW,PH)};
-const measureText=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{c.font='400 17px Geist, system-ui';return c.measureText(t).width}})();
+// measured at ten times the size: on a plain 1x screen browsers round each letter at 17 px, which pushes the cursor off
+const measureText=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{c.font='400 170px Geist, system-ui';return c.measureText(t).width/10}})();
 // Typing uncovers the app's own typed message, letter by letter.
 function typedScreen(g){
  const t=JOBS[job].job,k='typed-'+job;if(typed<=0)return full(g,'empty');full(g,k);if(typed>=1)return;
- const i=shot(k),f=rect(k,'field');if(!i?.ok||!f)return;const n=Math.round(typed*t.length),x=f[0]+1+measureText(t.slice(0,n))*(rect(k,'text')?.[2]||1),s=i.naturalWidth/PW;
+ const i=shot(k),f=rect(k,'field');if(!i?.ok||!f)return;const n=Math.round(typed*t.length),x=f[0]+1+measureText(t.slice(0,n))*(rect(k,'text')?.[2]||0)/measureText(t),s=i.naturalWidth/PW;
  g.drawImage(i,(f[0]+f[2]-6)*s,(f[1]-4)*s,2*s,(f[3]+8)*s,x,f[1]-4,f[0]+f[2]-x,f[3]+8);if(Math.floor(heroT*1.8)%2===0||typed%1){g.fillStyle=theme()==='dark'?'#fff':'#111';g.fillRect(x+1,f[1],1.5,f[3])}}
 let macT=.95;
 const MW=760,MH=490,SW=700,SH=438;
@@ -65,11 +66,11 @@ const paintAll=()=>devs.forEach(paint);
 
 // ---- the first screen: the headline and the app type the same words, one job after another ----
 // Whichever job is showing when the scroll starts is the one the story follows.
-let heroT=0;
+let heroT=0,inked=false;Promise.race([document.fonts?.load('400 17px Geist'),new Promise(r=>setTimeout(r,2500))]).finally(()=>inked=true); // the cursor is placed by measuring Geist, so typing waits for it
 function hero(){const t=JOBS[job].job,n=Math.round(typed*t.length),w=t[0].toLowerCase()+t.slice(1);$('job').replaceChildren(el('span',w.slice(0,n)+(n===t.length?'.':'')));if(!calm.matches){const c=document.createElement('i');if(Math.floor(heroT*1.8)%2&&!(typed%1))c.className='off';$('job').append(c)}}
 function pick(i){job=i;typed=calm.matches?1:0;typing=0;hero();words();paint(devs[0])}
 function type(dt){ // 46 ms a letter, a rest to read it, then it is cleared the way a thumb on delete would
- heroT+=dt;const n=JOBS[job].job.length,a=.5,b=a+n*.046,c=b+2.2,e=c+n*.018,was=typed;
+ if(!inked)return;heroT+=dt;const n=JOBS[job].job.length,a=.5,b=a+n*.046,c=b+2.2,e=c+n*.018,was=typed;
  typed=heroT<a?0:heroT<b?(heroT-a)/(b-a):heroT<c?1:heroT<e?1-(heroT-c)/(e-c):0;
  if(heroT>=e){heroT=0;const k=(job+1)%3;need(k);if(window.CLIPS?.[theme()]?.[k]||!window.CLIPSRC)pick(k);return}
  if(Math.round(was*n)!==Math.round(typed*n)||Math.floor(heroT*1.8)!==Math.floor((heroT-dt)*1.8)){hero();paint(devs[0])}}

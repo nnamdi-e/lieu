@@ -1,3 +1,7 @@
+@font-face{font-family:Geist;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Geist-Regular.woff2) format('woff2')}
+@font-face{font-family:Geist;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Geist-Medium.woff2) format('woff2')}
+@font-face{font-family:Geist;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Geist-SemiBold.woff2) format('woff2')}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/GeistMono-Medium.woff2) format('woff2')}
 /* Lieu's components for the web. Each one is the twin of a part in the app; change the app first, then this.
    Colours come from tokens.css, which every page links first, and nowhere else. See kit/index.html for every part in both themes. */
 :root{--font:Geist,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;--sand:#f09c30;--on-sand:#141413;--snap:cubic-bezier(.2,.8,.2,1)}
